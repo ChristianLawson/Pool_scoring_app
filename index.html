@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pool Scorer</title>
+<meta name="claude:search" content="A tap scoreboard for two pool players covering straight pool, 9-ball, 10-ball, 15-ball rotation and one pocket. It tracks turns, fouls, racks, high runs and undo, with large buttons for a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--fg:#15201b;--mute:#5d6b64;--felt:#0b6b47;--on:#fff;--line:#d5ddd9;--bad:#a5342a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1411;--card:#19221d;--fg:#eef3f0;--mute:#9fb0a7;--felt:#1f9466;--line:#2d3a33;--bad:#d9685d}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px Calibri,Carlito,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto;padding:12px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 8px;font-weight:700;cursor:pointer}
+button.go{background:var(--felt);color:var(--on);border-color:var(--felt)}
+button:disabled{opacity:.25}
+.row{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%;box-sizing:border-box}
+label{font-size:14px;color:var(--mute)}
+</style></head><body><main>
+<style>#games{grid-template-columns:repeat(3,1fr)}#games button{padding:10px 4px}</style>
+<div class="row"><button id="share">Score with a second phone</button></div>
+<p id="link" style="word-break:break-all;margin:6px 0 0;font-size:14px"></p>
+<div class="row" id="games"></div>
+<style>.pl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;text-align:center}.pl.turn{border-color:var(--felt)}.sc{font-size:72px;font-weight:700;line-height:1}.sm{font-size:14px;color:var(--mute)}#board{grid-template-columns:1fr 1fr}#msg{text-align:center;font-weight:700;min-height:24px;margin:10px 0 0}</style>
+<div class="row" id="board"></div>
+<p id="msg" role="status"></p>
+<style>#balls{grid-template-columns:repeat(5,1fr)}#balls button{border-radius:50%;aspect-ratio:1;padding:0;font-size:20px}</style>
+<div class="row" id="balls"></div>
+<div class="row" id="acts"></div>
+<div class="row"><button id="undo">Undo</button><button id="reset">New match</button></div>
+<style>#set{margin-top:18px;grid-template-columns:1fr 1fr}#note{color:var(--mute);font-size:14px}</style>
+<div class="row" id="set"></div>
+<p id="note"></p>
+<style>#rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}#rules summary{font-weight:700;cursor:pointer}</style>
+<details id="rules"><summary>Rules</summary><ul id="rl"></ul></details>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+const G={straight:"Straight Pool",nine:"9-Ball",ten:"10-Ball",rot:"15-Ball Rotation",one:"One Pocket"};
+const CH=["0,10,20,25,30,35,40,45,45,50,55,55,55,60","10,0,10,15,25,30,35,40,40,45,45,50,50,55","20,10,0,10,15,20,25,30,35,40,40,45,50,50","25,15,10,0,10,15,20,25,30,35,35,40,45,45","30,25,15,10,0,5,15,20,25,30,30,35,40,40","35,30,20,15,5,0,5,15,20,20,25,30,35,35","40,35,25,20,15,5,0,5,10,15,20,25,30,30","45,40,30,25,20,15,5,0,5,10,15,20,25,25","45,40,35,30,25,20,10,5,0,5,10,15,20,25","50,45,40,35,30,20,15,10,5,0,5,10,15,20","55,45,40,35,30,25,20,15,10,5,0,5,10,15","55,50,45,40,35,30,25,20,15,10,5,0,5,10","55,50,50,45,40,35,30,25,20,15,10,5,0,5","60,55,50,45,40,35,30,25,25,20,15,10,5,0"].map(r=>r.split(",").map(Number));
+const DEF={straight:{t1:100,t2:100,r1:200,r2:200},nine:{t1:7,t2:7},ten:{t1:7,t2:7},rot:{t1:5,t2:5},one:{t1:8,t2:8,m:3}};
+const NOTE={straight:"Ratings from 90 to 220 give the spot from the Amsterdam Silver chart. Ball is 1 point. Foul is minus 1. A third foul in a row is minus 15 more.",nine:"Tap Rack won when the 9-ball is made. A third foul in a row loses the rack.",ten:"Tap Rack won when the 10-ball is made. A third foul in a row loses the rack.",rot:"Tap each ball made. Its number is its points. First to 61 points wins the rack.",one:"Set balls needed for each player to give a spot. A foul is minus 1 ball. A third foul in a row loses the game."};
+const RULES={
+straight:["Call the ball and the pocket. Each called ball made is 1 point.","After 14 balls are made, rack those 14 again and keep shooting.","A foul is minus 1 point. A foul on the opening break is minus 2.","Three fouls in a row is minus 15 more, then rerack and break again.","The first player to reach the race score wins."],
+nine:["Balls 1 to 9. Hit the lowest numbered ball first.","Make the 9-ball on a legal shot to win the rack.","After a foul, the other player places the cue ball anywhere.","Three fouls in a row loses the rack. A warning is due after the second."],
+ten:["Balls 1 to 10. Hit the lowest numbered ball first.","Call the ball and the pocket.","Make the 10-ball on a legal called shot to win the rack.","After a foul, the other player places the cue ball anywhere.","Three fouls in a row loses the rack. A warning is due after the second."],
+rot:["Balls 1 to 15. Hit the lowest numbered ball first.","Each ball made scores its own number.","The first player to 61 points wins the rack.","After a foul, turn goes to the other player."],
+one:["Each player owns one of the two corner pockets at the rack end.","Balls count only in your own pocket.","The first player to make the balls needed (usually 8) wins the game.","A foul costs 1 ball.","Three fouls in a row loses the game."]};
+let S={game:"straight",names:["Player 1","Player 2"],d:{}},H=[];
+const fresh=g=>{const c=Object.assign({},DEF[g],S.d[g]?.c);const m={c,turn:0,sc:[0,0],wins:[0,0],fouls:[0,0],run:0,high:[0,0],used:[],over:""};if(g=="straight")spot(m);return m};
+function spot(m){const i=x=>Math.round((Math.min(220,Math.max(90,+x||200))-90)/10),a=i(m.c.r1),b=i(m.c.r2),s=CH[a][b];m.sc=[a<b?s:0,b<a?s:0]}
+const M=()=>S.d[S.game]||(S.d[S.game]=fresh(S.game));
+const save=()=>{if(guest)return;try{localStorage.setItem("poolscorer1",JSON.stringify(S))}catch(e){}};
+const name=i=>S.names[i];
+function pass(m){m.turn=1-m.turn;m.run=0}
+function rack(m,w,why){m.wins[w]++;m.sc=[0,0];m.fouls=[0,0];m.used=[];m.run=0;m.turn=w;const n=+m.c[w?"t2":"t1"];m.over=m.wins[w]>=n?name(w)+" wins the match":"";say=why||name(w)+" wins the rack"}
+let say="";
+const Q=typeof location!="undefined"?new URLSearchParams(location.search).get("join"):null;
+let guest=!!Q,peer=null,conn=null,conns=[];
+function run(c,v){const m=M();
+if(c=="game"&&Object.hasOwn(G,v)){S.game=v;say="";H=[]}
+else if(c=="turn"&&(v===0||v===1)&&m.turn!=v)pass(m);
+else if(c=="act"&&/^(miss|foul|rack|ball|n([1-9]|1[0-5]))$/.test(v))act(v);
+else if(c=="undo"&&H.length){S=JSON.parse(H.pop());say=""}
+else if(c=="reset"){S.d[S.game]=fresh(S.game);H=[];say=""}
+else if(c=="set"&&Array.isArray(v)){const k=String(v[0]),x=String(v[1]).slice(0,30);
+ if(k=="name0"||k=="name1"){const i=+k[4];S.names[i]=x||"Player "+(i+1)}
+ else if(k=="r1"||k=="r2"){m.c[k]=+x||200;if(m.high.every(h=>!h)&&!H.length)spot(m);else say="New rating applies at New match"}
+ else if(k=="t1"||k=="t2"||k=="m")m.c[k]=Math.max(1,+x||1)}}
+function send(c,v){if(guest){if(conn&&conn.open)conn.send([c,v]);return}run(c,v);save();draw()}
+function tell(){if(!guest)conns.forEach(k=>k.open&&k.send({S,say}))}
+const status=t=>$("link").textContent=t;
+function host(){if(peer)return;if(typeof Peer=="undefined")return status("Sharing did not load. Refresh the page.");
+let id;try{id=sessionStorage.getItem("poolid")}catch(e){}
+if(!id){id="clpool-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join("");try{sessionStorage.setItem("poolid",id)}catch(e){}}
+status("Connecting...");peer=new Peer(id);
+peer.on("open",()=>{const u=location.origin+location.pathname+"?join="+id;status("Send this link to the second phone and keep this page open: "+u);
+ $("share").textContent="Copy link";$("share").onclick=()=>navigator.clipboard.writeText(u).then(()=>$("share").textContent="Copied")});
+peer.on("connection",k=>{conns.push(k);k.on("open",()=>k.send({S,say}));k.on("data",d=>{if(Array.isArray(d))send(d[0],d[1])});k.on("close",()=>conns=conns.filter(x=>x!=k))});
+peer.on("disconnected",()=>peer.reconnect());
+peer.on("error",()=>status("Sharing problem. Check the internet and refresh."))}
+function join(){$("share").hidden=true;status("Connecting to the first phone...");
+if(typeof Peer=="undefined")return status("Sharing did not load. Refresh the page.");
+peer=new Peer();let wait;
+const again=()=>{status("Lost the first phone. Trying again...");clearTimeout(wait);wait=setTimeout(go,3000)};
+const go=()=>{if(peer.disconnected)peer.reconnect();if(conn)conn.close();const k=conn=peer.connect(Q,{reliable:true});
+ k.on("open",()=>status("Connected. Both phones can score."));
+ k.on("data",d=>{if(d&&d.S){S=d.S;say=d.say||"";draw()}});
+ k.on("close",()=>{if(k===conn)again()})};
+peer.on("open",go);peer.on("error",again)}
+function act(a){const m=M();if(m.over)return;H.push(JSON.stringify(S));if(H.length>200)H.shift();say="";const p=m.turn,g=S.game;
+if(a=="miss"){m.fouls[p]=0;pass(m)}
+else if(a=="foul"){m.fouls[p]++;const three=m.fouls[p]>=3;
+ if(g=="straight"){m.sc[p]-=three?16:1;if(three){m.fouls[p]=0;say="Third foul: minus 16. Rerack and break again."}pass(m)}
+ else if(g=="one"){m.sc[p]--;if(three)rack(m,1-p,"Three fouls. "+name(1-p)+" wins the game");else pass(m)}
+ else{if(three)rack(m,1-p,"Three fouls. "+name(1-p)+" wins the rack");else{pass(m);if(m.fouls[p]==2)say=name(p)+" is on two fouls"}}}
+else if(a=="rack")rack(m,p);
+else{let pts=1;if(a[0]=="n"){pts=+a.slice(1);m.used.push(pts)}
+ m.fouls[p]=0;m.sc[p]+=pts;m.run+=pts;m.high[p]=Math.max(m.high[p],m.run);
+ if(g=="straight"&&m.sc[p]>=+m.c[p?"t2":"t1"])m.over=name(p)+" wins the match";
+ if(g=="one"&&m.sc[p]>=+m.c[p?"t2":"t1"]){m.wins[p]++;say=name(p)+" wins the game";if(m.wins[p]>=+m.c.m)m.over=name(p)+" wins the match";else{m.sc=[0,0];m.fouls=[0,0];m.run=0}}
+ if(g=="rot"&&m.sc[p]>=61)rack(m,p)}
+save();draw()}
+const $=i=>document.getElementById(i);
+function btn(box,label,fn,cls,off){const b=document.createElement("button");b.textContent=label;b.onclick=fn;if(cls)b.className=cls;b.disabled=!!off;$(box).append(b)}
+function draw(){const m=M(),g=S.game;["games","board","balls","acts"].forEach(i=>$(i).textContent="");
+for(const k in G)btn("games",G[k],()=>send("game",k),k==g?"go":"");
+[0,1].forEach(i=>{const d=document.createElement("div");d.className="pl"+(m.turn==i?" turn":"");
+const add=(c,t)=>{const e=document.createElement("div");e.className=c;e.textContent=t;d.append(e)};
+const racks=g=="nine"||g=="ten";add("",name(i));add("sc",racks?m.wins[i]:m.sc[i]);
+const goal=m.c[i?"t2":"t1"];add("sm",g=="rot"?"Racks "+m.wins[i]+" of "+goal:g=="one"?"Needs "+goal+", games "+m.wins[i]:"Race to "+goal);
+add("sm",(g=="straight"||g=="rot"?"High run "+m.high[i]+", ":"")+"fouls "+m.fouls[i]);
+d.onclick=()=>send("turn",i);$("board").append(d)});
+$("msg").textContent=m.over||say||name(m.turn)+" is shooting"+(m.run?", run "+m.run:"");
+if(g=="rot")for(let n=1;n<=15;n++)btn("balls",n,()=>send("act","n"+n),"",m.used.includes(n)||m.over);
+if(g=="straight"||g=="one")btn("acts","Ball made",()=>send("act","ball"),"go",m.over);
+if(g=="nine"||g=="ten")btn("acts","Rack won",()=>send("act","rack"),"go",m.over);
+btn("acts","Miss or safety",()=>send("act","miss"),"",m.over);btn("acts","Foul",()=>send("act","foul"),"",m.over);
+const typing=$("set").contains?.(document.activeElement);if(!typing){$("set").textContent="";}
+const field=(label,val,key,type)=>{if(typing)return;const l=document.createElement("label");l.textContent=label;const x=document.createElement("input");x.type=type||"number";x.value=val;x.onchange=()=>{x.blur();send("set",[key,x.value])};l.append(x);$("set").append(l)};
+[0,1].forEach(i=>field("Player "+(i+1)+" name",name(i),"name"+i,"text"));
+if(g=="straight")[1,2].forEach(n=>field("Player "+n+" rating",m.c["r"+n],"r"+n));
+[1,2].forEach(n=>field(g=="straight"?"Player "+n+" race to":g=="one"?"Player "+n+" balls needed":"Player "+n+" racks to win",m.c["t"+n],"t"+n));
+if(g=="one")field("Games to win",m.c.m,"m");
+$("rl").textContent="";RULES[g].forEach(t=>{const l=document.createElement("li");l.textContent=t;$("rl").append(l)});
+$("note").textContent=NOTE[g]+" Tap a player card to change who is shooting.";tell()}
+$("undo").onclick=()=>send("undo");
+let armed=0;$("reset").onclick=e=>{if(!armed){armed=1;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=0;e.target.textContent="New match"},2500);return}armed=0;e.target.textContent="New match";send("reset")};
+if(!guest)try{const v=JSON.parse(localStorage.getItem("poolscorer1"));if(v&&v.d)S=v}catch(e){}
+draw();
+$("share").onclick=host;if(guest)join();
+</script></body></html>
