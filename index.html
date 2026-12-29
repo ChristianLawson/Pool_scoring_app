@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pool Scorer</title>
-<meta name="claude:search" content="A tap scoreboard for two pool players covering straight pool, 9-ball, 10-ball, 15-ball rotation and one pocket. It tracks turns, fouls, racks, high runs and undo, with large buttons for a phone.">
+<meta name="claude:search" content="A tap scoreboard for two pool players covering straight pool, 8-ball, 9-ball, 10-ball, 15-ball rotation, one pocket, Chinese 8-ball, bank pool, snooker, 3-cushion carom and APA 9-ball. It tracks turns, fouls, racks, high runs and undo, with large buttons for a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--fg:#15201b;--mute:#5d6b64;--felt:#0b6b47;--on:#fff;--line:#d5ddd9;--bad:#a5342a}
@@ -16,16 +16,20 @@ button:disabled{opacity:.25}
 input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%;box-sizing:border-box}
 label{font-size:14px;color:var(--mute)}
 </style></head><body><main>
-<style>#games{grid-template-columns:repeat(3,1fr)}#games button{padding:10px 4px}</style>
+<style>#games{grid-template-columns:repeat(3,1fr)}#games button,#more-games button{padding:10px 4px}#more{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px}#more.on{border-color:var(--felt)}#more summary{font-weight:700;font-size:15px;cursor:pointer;color:var(--mute)}#more.on summary{color:var(--felt)}#more-games{grid-template-columns:repeat(3,1fr);margin-top:8px}</style>
 <div class="row"><button id="share">Score with a second phone</button></div>
 <p id="link" style="word-break:break-all;margin:6px 0 0;font-size:14px"></p>
 <div class="row" id="games"></div>
+<details id="more"><summary id="more-sum">More games</summary><div class="row" id="more-games"></div></details>
 <style>.pl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;text-align:center}.pl.turn{border-color:var(--felt)}.nm{background:transparent;border:1px solid transparent;border-bottom:1px dashed var(--line);border-radius:6px;padding:2px 4px;margin-bottom:4px;text-align:center;font-weight:700}.nm:focus{outline:none;border-color:var(--felt);background:var(--bg)}.sc{font-size:72px;font-weight:700;line-height:1}.sm{font-size:14px;color:var(--mute)}#board{grid-template-columns:1fr 1fr}#msg{text-align:center;font-weight:700;min-height:24px;margin:10px 0 0}</style>
 <div class="row" id="board"></div>
 <p id="msg" role="status"></p>
-<style>#balls{grid-template-columns:repeat(5,1fr)}#balls button{border-radius:50%;aspect-ratio:1;padding:0;font-size:20px}</style>
+<style>#clk{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}#clk[hidden]{display:none}#clk-t{font-size:26px;font-weight:700;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}#clk-t.low{color:var(--bad)}#clk button{padding:10px 6px;font-size:14px}#grp{grid-template-columns:1fr 1fr}#grp button{padding:9px 6px;font-size:15px}</style>
+<div id="clk" hidden><span id="clk-t">45s</span><button id="clk-go" class="go">Start</button><button id="clk-rst">Reset</button><button id="clk-ext">+30s Ext</button></div>
+<div class="row" id="grp"></div>
+<style>#balls{grid-template-columns:repeat(5,1fr)}#balls button{border-radius:50%;aspect-ratio:1;padding:0;font-size:20px}#balls button.b9{background:#c98a00;color:#fff;border-color:#c98a00}#balls.snk{grid-template-columns:repeat(4,1fr)}#balls.snk button{border-radius:12px;aspect-ratio:auto;padding:12px 4px;font-size:16px;border:1px solid transparent}#balls.snk button.s1{background:#b91c1c;color:#fff}#balls.snk button.s2{background:#eab308;color:#111}#balls.snk button.s3{background:#15803d;color:#fff}#balls.snk button.s4{background:#854d27;color:#fff}#balls.snk button.s5{background:#1d4ed8;color:#fff}#balls.snk button.s6{background:#db2777;color:#fff}#balls.snk button.s7{background:#18181b;color:#fff;border-color:var(--line)}</style>
 <div class="row" id="balls"></div>
-<style>#racks,#fix{grid-template-columns:1fr 1fr}#racks button{padding:20px 6px;font-size:19px}#fix button{padding:6px 4px;font-size:13px;font-weight:400;color:var(--mute);background:transparent;border-color:var(--line)}#reset{color:var(--bad);border-color:var(--bad)}.pl.won{border-color:var(--felt);background:var(--felt);color:var(--on)}.pl.won .sm{color:var(--on)}.pl.won .nm{border-bottom-color:rgba(255,255,255,.5);color:var(--on)}.pl.won .nm:focus{background:rgba(0,0,0,.2);border-color:var(--on)}@media(max-width:440px){#acts:has(button:nth-child(4)){grid-template-columns:1fr 1fr}}</style>
+<style>#racks,#fix{grid-template-columns:1fr 1fr}#racks button{padding:20px 6px;font-size:19px}#fix button{padding:6px 4px;font-size:13px;font-weight:400;color:var(--mute);background:transparent;border-color:var(--line)}#reset{color:var(--bad);border-color:var(--bad)}.pl.won{border-color:var(--felt);background:var(--felt);color:var(--on)}.pl.won .sm{color:var(--on)}.pl.won .nm{border-bottom-color:rgba(255,255,255,.5);color:var(--on)}.pl.won .nm:focus{background:rgba(0,0,0,.2);border-color:var(--on)}#acts.snk{grid-template-columns:repeat(4,1fr)}#acts.snk button:first-child{grid-column:1/-1}@media(max-width:440px){#acts:not(.snk):has(button:nth-child(4)){grid-template-columns:1fr 1fr}}</style>
 <div class="row" id="racks"></div>
 <div class="row" id="fix"></div>
 <div class="row" id="acts"></div>
@@ -37,34 +41,68 @@ label{font-size:14px;color:var(--mute)}
 <details id="rules"><summary>Rules</summary><ul id="rl"></ul></details>
 </main>
 <script>
-const G={straight:"Straight Pool",nine:"9-Ball",ten:"10-Ball",rot:"15-Ball Rotation",one:"One Pocket"};
+const G={straight:"Straight Pool",eight:"8-Ball",nine:"9-Ball",ten:"10-Ball",rot:"15-Ball Rotation",one:"One Pocket",heyball:"Chinese 8-Ball",bank:"Bank Pool",snooker:"Snooker",carom:"3-Cushion",apa9:"APA 9-Ball"};
+const MAIN=["straight","eight","nine","ten","rot","one"];
+const MORE=["heyball","bank","snooker","carom","apa9"];
+const SNK=[[1,"1 Red"],[2,"2 Yel"],[3,"3 Grn"],[4,"4 Brn"],[5,"5 Blu"],[6,"6 Pnk"],[7,"7 Blk"]];
 const CH=["0,10,20,25,30,35,40,45,45,50,55,55,55,60","10,0,10,15,25,30,35,40,40,45,45,50,50,55","20,10,0,10,15,20,25,30,35,40,40,45,50,50","25,15,10,0,10,15,20,25,30,35,35,40,45,45","30,25,15,10,0,5,15,20,25,30,30,35,40,40","35,30,20,15,5,0,5,15,20,20,25,30,35,35","40,35,25,20,15,5,0,5,10,15,20,25,30,30","45,40,30,25,20,15,5,0,5,10,15,20,25,25","45,40,35,30,25,20,10,5,0,5,10,15,20,25","50,45,40,35,30,20,15,10,5,0,5,10,15,20","55,45,40,35,30,25,20,15,10,5,0,5,10,15","55,50,45,40,35,30,25,20,15,10,5,0,5,10","55,50,50,45,40,35,30,25,20,15,10,5,0,5","60,55,50,45,40,35,30,25,25,20,15,10,5,0"].map(r=>r.split(",").map(Number));
-const DEF={straight:{t1:100,t2:100,r1:200,r2:200},nine:{t1:7,t2:7},ten:{t1:7,t2:7},rot:{t1:5,t2:5},one:{t1:8,t2:8,m:3}};
-const NOTE={straight:"Ratings from 90 to 220 give the spot from the Amsterdam Silver chart. Ball is 1 point. Foul is minus 1, break foul is minus 2. A third foul in a row is minus 15 more.",nine:"When a player wins a rack, tap +1 rack under their name. Set racks to win below. Tapped the wrong one? Use Take 1 rack off or Undo. A third foul in a row loses the rack.",ten:"When a player wins a rack, tap +1 rack under their name. Set racks to win below. Tapped the wrong one? Use Take 1 rack off or Undo. A third foul in a row loses the rack.",rot:"Tap each ball made. Its number is its points. First to 61 points wins the rack. If a rack ends another way, tap +1 rack under the winner.",one:"Set balls needed for each player to give a spot. A foul is minus 1 ball. A third foul in a row loses the game."};
+const DEF={straight:{t1:100,t2:100,r1:200,r2:200},eight:{t1:7,t2:7},nine:{t1:7,t2:7},ten:{t1:7,t2:7},rot:{t1:5,t2:5},one:{t1:8,t2:8,m:3},heyball:{t1:7,t2:7,clk:45},bank:{t1:5,t2:5,m:3},snooker:{t1:5,t2:5},carom:{t1:30,t2:30},apa9:{t1:38,t2:38}};
+const NOTE={
+straight:"Ratings from 90 to 220 give the spot from the Amsterdam Silver chart. Ball is 1 point. Foul is minus 1, break foul is minus 2. A third foul in a row is minus 15 more.",
+eight:"Tap Solids or Stripes once the table is claimed, and +1 rack under the winner. No 3-foul rack loss in 8-Ball.",
+nine:"When a player wins a rack, tap +1 rack under their name. Set racks to win below. Tapped the wrong one? Use Take 1 rack off or Undo. A third foul in a row loses the rack.",
+ten:"When a player wins a rack, tap +1 rack under their name. Set racks to win below. Tapped the wrong one? Use Take 1 rack off or Undo. A third foul in a row loses the rack.",
+rot:"Tap each ball made. Its number is its points. First to 61 points wins the rack. If a rack ends another way, tap +1 rack under the winner.",
+one:"Set balls needed for each player to give a spot. A foul is minus 1 ball. A third foul in a row loses the game.",
+heyball:"Chinese 8-Ball (Heyball) with a built-in shot clock and one +30s extension per player per rack. Tap Solids or Stripes once claimed.",
+bank:"Set balls needed to 5 for 9-ball bank or 8 for full-rack bank. A foul costs 1 ball (spotted back up).",
+snooker:"Tap each potted ball (1-7). Fouls add 4-7 points to the opponent. Tap +1 frame when a frame finishes or is conceded.",
+carom:"Tap Point (+1) for each 3-cushion carom. Miss or Foul ends the inning and updates each player's average.",
+apa9:"Balls 1-8 are 1 pt, 9-ball is 2 pts and starts a new rack. Use Dead ball for balls pocketed on a foul (0 pts). SL goals: 1:14, 2:19, 3:25, 4:31, 5:38, 6:46, 7:55, 8:65, 9:75."};
 const RULES={
 straight:["Call the ball and the pocket. Each called ball made is 1 point.","After 14 balls are made, rack those 14 again and keep shooting.","A foul is minus 1 point. A breaking foul on the opening break is minus 2 and does not count toward three fouls.","Three fouls in a row is minus 15 more, then rerack and break again.","The first player to reach the race score wins."],
+eight:["Table is open after the break until a player legally pockets a solid (1-7) or stripe (9-15).","Clear your group, then call and legally pocket the 8-ball to win the rack.","After a foul, the opponent gets ball in hand anywhere on the table.","Scratching or fouling while pocketing the 8-ball loses the rack."],
 nine:["Balls 1 to 9. Hit the lowest numbered ball first.","Make the 9-ball on a legal shot to win the rack.","After a foul, the other player places the cue ball anywhere.","Three fouls in a row loses the rack. A warning is due after the second."],
 ten:["Balls 1 to 10. Hit the lowest numbered ball first.","Call the ball and the pocket.","Make the 10-ball on a legal called shot to win the rack.","After a foul, the other player places the cue ball anywhere.","Three fouls in a row loses the rack. A warning is due after the second."],
 rot:["Balls 1 to 15. Hit the lowest numbered ball first.","Each ball made scores its own number.","The first player to 61 points wins the rack. If tied 60-60, rerack and replay.","After a foul, turn goes to the other player."],
-one:["Each player owns one of the two corner pockets at the rack end.","Balls count only in your own pocket.","The first player to make the balls needed (usually 8) wins the game.","A foul costs 1 ball.","Three fouls in a row loses the game."]};
+one:["Each player owns one of the two corner pockets at the rack end.","Balls count only in your own pocket.","The first player to make the balls needed (usually 8) wins the game.","A foul costs 1 ball.","Three fouls in a row loses the game."],
+heyball:["Played on a snooker-pocket table with standard 8-ball groups (solids 1-7, stripes 9-15).","Table is open after the break; call the pocket on the 8-ball.","Tournament play uses a 45-second shot clock with one 30-second extension per player per rack.","After a foul, the opponent gets ball in hand."],
+bank:["9-ball bank is played to 5 balls; full-rack bank is played to 8 balls.","Call the ball and pocket—every ball must bank cleanly off at least one rail with no kiss or combo.","Each legal bank scores 1 ball.","A foul costs 1 ball (spotted back up) and passes the turn."],
+snooker:["15 reds (1 pt) and 6 colors: Yellow (2), Green (3), Brown (4), Blue (5), Pink (6), Black (7).","Alternate red and color until reds are gone, then pot colors in order from Yellow to Black.","Fouls award 4 to 7 penalty points to the opponent.","Highest score after all balls (or concession) wins the frame."],
+carom:["Played on a pocketless table with 2 cue balls and 1 red ball.","Score 1 point by hitting both object balls after contacting at least 3 cushions before the second object ball.","Missing or fouling ends your inning; average is points divided by innings.","First player to reach the target score wins."],
+apa9:["Hit the lowest numbered ball first. Balls 1-8 score 1 point each; the 9-ball scores 2 points.","Pocketing the 9-ball legally ends the rack and re-racks all 9 balls.","Balls pocketed on a foul are dead (0 pts); the 9-ball spots back up.","First player to reach their skill-level ball count (14 to 75) wins."]};
 let S={game:"straight",names:["Player 1","Player 2"],d:{}},H=[];
-const fresh=g=>{const c=Object.assign({},DEF[g],S.d[g]?.c);const m={c,turn:0,sc:[0,0],wins:[0,0],fouls:[0,0],run:0,high:[0,0],used:[],over:""};if(g=="straight")spot(m);return m};
+const fresh=g=>{const c=Object.assign({},DEF[g],S.d[g]?.c);const m={c,turn:0,sc:[0,0],wins:[0,0],fouls:[0,0],run:0,high:[0,0],used:[],over:"",grp:["",""],ext:[0,0],inn:[0,0],def:[0,0]};if(g=="straight")spot(m);return m};
 function spot(m){const i=x=>Math.round((Math.min(220,Math.max(90,+x||200))-90)/10),a=i(m.c.r1),b=i(m.c.r2),s=CH[a][b];m.sc=[a<b?s:0,b<a?s:0]}
-const M=()=>S.d[S.game]||(S.d[S.game]=fresh(S.game));
+const M=()=>{const m=S.d[S.game]||(S.d[S.game]=fresh(S.game));m.grp||=["",""];m.ext||=[0,0];m.inn||=[0,0];m.def||=[0,0];return m};
 const save=()=>{try{localStorage.setItem("poolscorer1",JSON.stringify(S));localStorage.setItem("poolscorer1sync",JSON.stringify({room,V,B}))}catch(e){}};
 const name=i=>S.names[i];
-function pass(m){m.turn=1-m.turn;m.run=0}
-function rack(m,w,why){m.wins[w]++;const n=S.game=="one"?+m.c.m:+m.c[w?"t2":"t1"];m.over=m.wins[w]>=n?name(w)+" wins the match":"";if(!m.over){m.sc=[0,0];m.fouls=[0,0];m.used=[];m.run=0;m.turn=w}say=why||name(w)+" wins the "+(S.game=="one"?"game":"rack")}
+let deadMode=false,clkSec=45,clkId=0;
+function stopClk(){if(clkId){clearInterval(clkId);clkId=0}}
+function resetClk(){stopClk();clkSec=S.game=="heyball"?(+M().c.clk||45):45;drawClk()}
+function drawClk(){const el=$("clk");if(!el)return;const on=S.game=="heyball";el.hidden=!on;if(!on){stopClk();return}
+const m=M();$("clk-t").textContent=clkSec+"s";$("clk-t").className=clkSec<=10?"low":"";
+$("clk-go").textContent=clkId?"Pause":"Start";$("clk-go").disabled=!!m.over;
+$("clk-rst").disabled=!!m.over;$("clk-ext").disabled=!!m.over||!!m.ext[m.turn]}
+function toggleClk(){if(clkId){stopClk();drawClk();return}if(clkSec<=0)clkSec=+M().c.clk||45;
+clkId=setInterval(()=>{if(clkSec>0)clkSec--;if(clkSec<=0){stopClk();say="Shot clock expired!";draw()}else drawClk()},1000);drawClk()}
+function pass(m){m.turn=1-m.turn;m.run=0;if(S.game=="heyball")resetClk()}
+function rack(m,w,why){m.wins[w]++;const isGame=S.game=="one"||S.game=="bank",n=isGame?+m.c.m:+m.c[w?"t2":"t1"];
+m.over=m.wins[w]>=n?name(w)+" wins the match":"";
+if(!m.over){m.sc=[0,0];m.fouls=[0,0];m.used=[];m.run=0;m.turn=w;m.grp=["",""];m.ext=[0,0];if(S.game=="heyball")resetClk()}
+else if(S.game=="heyball")stopClk();
+const u=isGame?"game":S.game=="snooker"?"frame":"rack";say=why||name(w)+" wins the "+u}
 let say="";
 function run(c,v){const m=M();
-if(c=="game"&&Object.hasOwn(G,v)){S.game=v;say="";H=[]}
-else if(c=="turn"&&(v===0||v===1)&&m.turn!=v){say="";pass(m)}
-else if(c=="act"&&/^(miss|foul|bfoul|rack|ball|[wd][01]|n([1-9]|1[0-5]))$/.test(v))act(v);
-else if(c=="undo"&&H.length){S=JSON.parse(H.pop());say=""}
-else if(c=="reset"){H.push(JSON.stringify(S));if(H.length>200)H.shift();S.d[S.game]=fresh(S.game);say="New game started. Undo brings the old score back."}
+if(c=="game"&&Object.hasOwn(G,v)){S.game=v;say="";H=[];deadMode=false;resetClk()}
+else if(c=="turn"&&(v===0||v===1)&&m.turn!=v){say="";deadMode=false;pass(m)}
+else if(c=="act"&&/^(miss|foul|bfoul|rack|ball|def|ext|[wdg][01]|n([1-9]|1[0-5])|dead[1-8]|s[1-7]|sf[4-7])$/.test(v))act(v);
+else if(c=="undo"&&H.length){S=JSON.parse(H.pop());say="";deadMode=false;resetClk()}
+else if(c=="reset"){H.push(JSON.stringify(S));if(H.length>200)H.shift();S.d[S.game]=fresh(S.game);deadMode=false;resetClk();say="New game started. Undo brings the old score back."}
 else if(c=="set"&&Array.isArray(v)){const k=String(v[0]),x=String(v[1]).slice(0,30);
  if(k=="name0"||k=="name1"){const i=+k[4];S.names[i]=x||"Player "+(i+1)}
  else if(k=="r1"||k=="r2"){m.c[k]=+x||200;if(m.high.every(h=>!h)&&!H.length)spot(m);else say="New rating applies at New game"}
+ else if(k=="clk"){m.c.clk=Math.max(10,Math.min(120,+x||45));resetClk()}
  else if(k=="t1"||k=="t2"||k=="m")m.c[k]=Math.max(1,+x||1)}}
 const P=typeof location!="undefined"?new URLSearchParams(location.search):new URLSearchParams(),Q=P.get("m")||P.get("join");
 let room=null,V=0,B="",U=0,me=Math.random().toString(36).slice(2,10),links=[];
@@ -75,7 +113,7 @@ function pub(){if(!room)return;const msg=JSON.stringify({v:V,by:B,S,say,u:U});li
 function got(txt){let d;try{d=JSON.parse(txt)}catch(e){return}
 if(!d||!d.S||!d.S.d||!Array.isArray(d.S.names)||!Object.hasOwn(G,d.S.game)||typeof d.v!="number")return;
 const by=String(d.by||"");
-if(d.v>V||(d.v==V&&by>B)){const j=JSON.stringify(d.S);if(d.u&&H.length&&H[H.length-1]==j)H.pop();else if(V>0){H.push(JSON.stringify(S));if(H.length>200)H.shift()}S=d.S;V=d.v;B=by;U=d.u?1:0;say=String(d.say||"");save();draw()}
+if(d.v>V||(d.v==V&&by>B)){const j=JSON.stringify(d.S);if(d.u&&H.length&&H[H.length-1]==j)H.pop();else if(V>0){H.push(JSON.stringify(S));if(H.length>200)H.shift()}S=d.S;V=d.v;B=by;U=d.u?1:0;say=String(d.say||"");deadMode=false;save();draw()}
 else if(d.v<V||by<B)pub()}
 const status=t=>$("link").textContent=t;
 function showLink(){const u=location.origin+location.pathname+"?m="+room,on=links.some(k=>k.connected);
@@ -94,27 +132,47 @@ function host(){if(room)return;room=Array.from(crypto.getRandomValues(new Uint8A
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")links.forEach(k=>{if(!k.connected)k.reconnect()})});
 function act(a){const m=M(),g=S.game;if(m.over&&a[0]!="d")return;
 if(a=="bfoul"&&g!="straight")return;
-if(a[0]=="n"&&(g!="rot"||m.used.includes(+a.slice(1))))return;
+if(a=="ext"&&(g!="heyball"||m.ext[m.turn]))return;
+if(a=="def"&&g!="apa9")return;
+if(a[0]=="g"&&g!="eight"&&g!="heyball")return;
+if(a.startsWith("dead")&&(g!="apa9"||m.used.includes(+a.slice(4))))return;
+if(a[0]=="n"){const b=+a.slice(1);if((g!="rot"&&g!="apa9")||(g=="apa9"&&b>9)||m.used.includes(b))return}
+if(a[0]=="s"&&g!="snooker")return;
 H.push(JSON.stringify(S));if(H.length>200)H.shift();say="";const p=m.turn;
-if(a=="miss"){m.fouls[p]=0;pass(m)}
+if(a=="miss"){m.fouls[p]=0;if(g=="carom"||g=="apa9")m.inn[p]++;pass(m)}
+else if(a=="def"){m.fouls[p]=0;m.def[p]++;m.inn[p]++;pass(m);say=name(p)+" played a defensive shot"}
 else if(a=="bfoul"){m.sc[p]-=2;m.run=0;say="Break foul: minus 2. Rebreak or tap "+name(1-p)+" to shoot."}
+else if(a=="ext"){m.ext[p]=1;clkSec+=30;say="Extension (+30s) used by "+name(p)}
+else if(a[0]=="g"){const pick=a[1]=="0"?"Solids":"Stripes",other=a[1]=="0"?"Stripes":"Solids";
+ if(m.grp[p]==pick){m.grp=["",""];say="Table back to open"}
+ else{m.grp[p]=pick;m.grp[1-p]=other;say=name(p)+" has "+pick}}
+else if(a.startsWith("dead")){const b=+a.slice(4);m.used.push(b);deadMode=false;say="Ball "+b+" dead (0 pts)"}
+else if(a.startsWith("sf")){const pts=+a.slice(2);m.fouls[p]++;m.sc[1-p]+=pts;pass(m);say="Foul: +"+pts+" to "+name(1-p)+". Tap "+name(p)+" if putting back in."}
+else if(a[0]=="s"){const pts=+a.slice(1);m.fouls[p]=0;m.sc[p]+=pts;m.run+=pts;m.high[p]=Math.max(m.high[p],m.run)}
 else if(a=="foul"){m.fouls[p]++;const three=m.fouls[p]>=3;
  if(g=="straight"){m.sc[p]-=three?16:1;if(three){m.fouls[p]=0;m.run=0;say="Third foul: minus 16. "+name(p)+" reracks and breaks again."}else{pass(m);if(m.fouls[p]==2)say=name(p)+" is on two fouls"}}
  else if(g=="one"){m.sc[p]--;if(three)rack(m,1-p,"Three fouls. "+name(1-p)+" wins the game");else{pass(m);if(m.fouls[p]==2)say=name(p)+" is on two fouls"}}
- else if(g=="rot"){pass(m)}
+ else if(g=="bank"){m.sc[p]--;pass(m)}
+ else if(g=="carom"||g=="apa9"){m.inn[p]++;pass(m)}
+ else if(g=="rot"||g=="eight"||g=="heyball"){pass(m)}
  else{if(three)rack(m,1-p,"Three fouls. "+name(1-p)+" wins the rack");else{pass(m);if(m.fouls[p]==2)say=name(p)+" is on two fouls"}}}
 else if(a=="rack")rack(m,p);
 else if(a[0]=="w")rack(m,+a[1]);
-else if(a[0]=="d"){const i=+a[1];if(m.wins[i]>0){m.wins[i]--;m.over="";say="Took 1 rack off "+name(i)}else{H.pop();return}}
-else{let pts=1;if(a[0]=="n"){pts=+a.slice(1);m.used.push(pts)}
+else if(a[0]=="d"){const i=+a[1];if(m.wins[i]>0){m.wins[i]--;m.over="";say="Took 1 "+(g=="snooker"?"frame":"rack")+" off "+name(i)}else{H.pop();return}}
+else{let pts=1;if(a[0]=="n"){const b=+a.slice(1);if(g=="apa9"){pts=b==9?2:1;if(b<9)m.used.push(b)}else{pts=b;m.used.push(b)}}
  m.fouls[p]=0;m.sc[p]+=pts;m.run+=pts;m.high[p]=Math.max(m.high[p],m.run);
- if(g=="straight"&&m.sc[p]>=+m.c[p?"t2":"t1"])m.over=name(p)+" wins the match";
- if(g=="one"&&m.sc[p]>=+m.c[p?"t2":"t1"])rack(m,p);
+ const goal=+m.c[p?"t2":"t1"];
+ if(g=="straight"&&m.sc[p]>=goal)m.over=name(p)+" wins the match";
+ if(g=="carom"&&m.sc[p]>=goal){m.inn[p]++;m.over=name(p)+" wins the match"}
+ if((g=="one"||g=="bank")&&m.sc[p]>=goal)rack(m,p);
+ if(g=="apa9"){if(m.sc[p]>=goal)m.over=name(p)+" wins the match";else if(a=="n9"){m.used=[];say="9-ball (+2). Rerack and keep shooting!"}}
  if(g=="rot"){if(m.sc[p]>=61)rack(m,p);else if(m.used.length==15){m.sc=[0,0];m.fouls=[0,0];m.used=[];m.run=0;say="60-60 tie. Rerack and replay the rack."}}}}
 const $=i=>document.getElementById(i);
 function btn(box,label,fn,cls,off){const b=document.createElement("button");b.textContent=label;b.onclick=fn;if(cls)b.className=cls;b.disabled=!!off;$(box).append(b)}
-function draw(){const m=M(),g=S.game;["games","balls","racks","fix","acts"].forEach(i=>$(i).textContent="");
-for(const k in G)btn("games",G[k],()=>send("game",k),k==g?"go":"");
+function draw(){const m=M(),g=S.game;["games","more-games","grp","balls","racks","fix","acts"].forEach(i=>$(i).textContent="");
+MAIN.forEach(k=>btn("games",G[k],()=>send("game",k),k==g?"go":""));
+MORE.forEach(k=>btn("more-games",G[k],()=>{$("more").open=false;send("game",k)},k==g?"go":""));
+const inMore=MORE.includes(g);$("more").className=inMore?"on":"";$("more-sum").textContent=inMore?"More games · "+G[g]:"More games";
 if($("board").children.length<2){$("board").textContent="";[0,1].forEach(i=>{const d=document.createElement("div");d.onclick=()=>send("turn",i);
 const nm=document.createElement("input");nm.className="nm";nm.type="text";nm.maxLength=30;nm.placeholder="Player "+(i+1);nm.setAttribute("aria-label","Player "+(i+1)+" name");
 nm.onclick=e=>e.stopPropagation();nm.onkeydown=e=>{if(e.key=="Enter")nm.blur()};nm.onchange=()=>{nm.blur();send("set",["name"+i,nm.value])};
@@ -122,25 +180,52 @@ const sc=document.createElement("div");sc.className="sc";const s1=document.creat
 d.append(nm,sc,s1,s2);$("board").append(d)})}
 [0,1].forEach(i=>{const d=$("board").children[i],[nm,sc,s1,s2]=d.children;d.className="pl"+(m.turn==i?" turn":"")+(m.over&&m.over.startsWith(name(i)+" wins")?" won":"");
 if(document.activeElement!==nm)nm.value=name(i);
-const racks=g=="nine"||g=="ten";sc.textContent=racks?m.wins[i]:m.sc[i];
-const goal=m.c[i?"t2":"t1"];s1.textContent=g=="rot"?"Racks "+m.wins[i]+" of "+goal:g=="one"?"Needs "+goal+", games "+m.wins[i]:"Race to "+goal;
-s2.textContent=(g=="straight"||g=="rot"?"High run "+m.high[i]+", ":"")+"fouls "+m.fouls[i]});
-$("msg").textContent=m.over||say||name(m.turn)+" is shooting"+(m.run?", run "+m.run:"");
+const racks=g=="eight"||g=="heyball"||g=="nine"||g=="ten";sc.textContent=racks?m.wins[i]:m.sc[i];
+const goal=m.c[i?"t2":"t1"];
+if(g=="rot")s1.textContent="Racks "+m.wins[i]+" of "+goal;
+else if(g=="snooker")s1.textContent="Frames "+m.wins[i]+" of "+goal;
+else if(g=="one"||g=="bank")s1.textContent="Needs "+goal+", games "+m.wins[i];
+else if(g=="carom")s1.textContent="Race to "+goal+" · Inn "+m.inn[i];
+else if(g=="apa9")s1.textContent="Needs "+goal;
+else if(g=="eight"||g=="heyball")s1.textContent="Race to "+goal+(m.grp[i]?" · "+m.grp[i]:"");
+else s1.textContent="Race to "+goal;
+if(g=="carom")s2.textContent="Avg "+(m.inn[i]?(m.sc[i]/m.inn[i]).toFixed(3):"0.000")+", high "+m.high[i];
+else if(g=="apa9")s2.textContent="Inn "+m.inn[i]+", def "+m.def[i]+", fouls "+m.fouls[i];
+else if(g=="snooker")s2.textContent="High break "+m.high[i]+", fouls "+m.fouls[i];
+else if(g=="heyball")s2.textContent="fouls "+m.fouls[i]+(m.ext[i]?" · ext used":"");
+else s2.textContent=(g=="straight"||g=="rot"||g=="bank"?"High run "+m.high[i]+", ":"")+"fouls "+m.fouls[i]});
+const runLbl=g=="snooker"?", break ":", run ";
+$("msg").textContent=m.over||(deadMode?"Tap ball 1-8 to mark dead (0 pts)":say||name(m.turn)+" is shooting"+(m.run?runLbl+m.run:""));
+drawClk();
+if(g=="eight"||g=="heyball"){btn("grp","Solids (1-7)",()=>send("act","g0"),m.grp[m.turn]=="Solids"?"go":"",m.over);btn("grp","Stripes (9-15)",()=>send("act","g1"),m.grp[m.turn]=="Stripes"?"go":"",m.over)}
+$("balls").className="row"+(g=="snooker"?" snk":"");
 if(g=="rot")for(let n=1;n<=15;n++)btn("balls",n,()=>send("act","n"+n),"",m.used.includes(n)||m.over);
+if(g=="apa9")for(let n=1;n<=9;n++)btn("balls",n,()=>send("act",(deadMode?"dead":"n")+n),n==9?"b9":"",m.used.includes(n)||m.over||(deadMode&&n==9));
+if(g=="snooker")SNK.forEach(([v,lbl])=>btn("balls",lbl,()=>send("act","s"+v),"s"+v,m.over));
+if(g=="eight"||g=="heyball"||g=="nine"||g=="ten"||g=="rot"){[0,1].forEach(i=>btn("racks","+1 rack "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 rack off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
+if(g=="snooker"){[0,1].forEach(i=>btn("racks","+1 frame "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 frame off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
+$("acts").className="row"+(g=="snooker"?" snk":"");
 if(g=="straight"||g=="one")btn("acts","Ball made",()=>send("act","ball"),"go",m.over);
-if(g=="nine"||g=="ten"||g=="rot"){[0,1].forEach(i=>btn("racks","+1 rack "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 rack off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
-btn("acts","Miss or safety",()=>send("act","miss"),"",m.over);btn("acts","Foul",()=>send("act","foul"),"",m.over);
+if(g=="bank")btn("acts","Bank made",()=>send("act","ball"),"go",m.over);
+if(g=="carom")btn("acts","Point (+1)",()=>send("act","ball"),"go",m.over);
+if(g=="snooker"){btn("acts","Miss / End turn",()=>send("act","miss"),"",m.over);[4,5,6,7].forEach(f=>btn("acts","Foul +"+f,()=>send("act","sf"+f),"",m.over))}
+else if(g=="apa9"){btn("acts","Miss",()=>send("act","miss"),"",m.over);btn("acts","Defensive shot",()=>send("act","def"),"",m.over);btn("acts","Foul",()=>send("act","foul"),"",m.over);btn("acts",deadMode?"Cancel dead":"Dead ball",()=>{deadMode=!deadMode;draw()},deadMode?"go":"",m.over)}
+else{btn("acts",g=="carom"?"Miss":"Miss or safety",()=>send("act","miss"),"",m.over);btn("acts","Foul",()=>send("act","foul"),"",m.over)}
 if(g=="straight")btn("acts","Break foul (-2)",()=>send("act","bfoul"),"",m.over);
 const typing=$("set").contains?.(document.activeElement);if(!typing){$("set").textContent="";}
 const field=(label,val,key,type)=>{if(typing)return;const l=document.createElement("label");l.textContent=label;const x=document.createElement("input");x.type=type||"number";x.value=val;x.onchange=()=>{x.blur();send("set",[key,x.value])};l.append(x);$("set").append(l)};
 if(g=="straight")[1,2].forEach(n=>field(name(n-1)+" rating",m.c["r"+n],"r"+n));
-[1,2].forEach(n=>field(name(n-1)+(g=="straight"?" race to":g=="one"?" balls needed":" racks to win"),m.c["t"+n],"t"+n));
-if(g=="one")field("Games to win",m.c.m,"m");
+const goalLbl=g=="straight"||g=="carom"?" race to":g=="one"||g=="bank"?" balls needed":g=="apa9"?" points needed":g=="snooker"?" frames to win":" racks to win";
+[1,2].forEach(n=>field(name(n-1)+goalLbl,m.c["t"+n],"t"+n));
+if(g=="one"||g=="bank")field("Games to win",m.c.m,"m");
+if(g=="heyball")field("Shot clock (sec)",m.c.clk,"clk");
 $("rl").textContent="";RULES[g].forEach(t=>{const l=document.createElement("li");l.textContent=t;$("rl").append(l)});
-$("note").textContent=NOTE[g]+" Tap a player card to change who is shooting.";$("undo").disabled=!H.length;if(!armed)$("reset").textContent=g=="one"?"New match":"New game"}
+$("note").textContent=NOTE[g]+" Tap a player card to change who is shooting.";$("undo").disabled=!H.length;if(!armed)$("reset").textContent=nl()}
 $("undo").onclick=()=>send("undo");
-let armed=0;const nl=()=>S.game=="one"?"New match":"New game";$("reset").onclick=e=>{if(!armed){armed=1;e.target.textContent="Tap again to clear scores";setTimeout(()=>{armed=0;e.target.textContent=nl()},3000);return}armed=0;e.target.textContent=nl();send("reset")};
+$("clk-go").onclick=toggleClk;$("clk-rst").onclick=resetClk;$("clk-ext").onclick=()=>send("act","ext");
+let armed=0;const nl=()=>S.game=="one"||S.game=="bank"?"New match":"New game";$("reset").onclick=e=>{if(!armed){armed=1;e.target.textContent="Tap again to clear scores";setTimeout(()=>{armed=0;e.target.textContent=nl()},3000);return}armed=0;e.target.textContent=nl();send("reset")};
 try{const v=JSON.parse(localStorage.getItem("poolscorer1")),w=JSON.parse(localStorage.getItem("poolscorer1sync")||"{}");if(!Q&&v&&v.d)S=v;if(Q&&w.room==Q&&v&&v.d){S=v;V=+w.V||0;B=String(w.B||"")}}catch(e){}
+if(S.game=="heyball")clkSec=+M().c.clk||45;
 draw();
 $("share").onclick=host;if(Q){room=Q;connect()}
 </script></body></html>
