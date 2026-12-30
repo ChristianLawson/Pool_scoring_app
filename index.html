@@ -21,7 +21,8 @@ label{font-size:14px;color:var(--mute)}
 <p id="link" style="word-break:break-all;white-space:pre-line;margin:6px 0 0;font-size:14px"></p>
 <div class="row" id="games"></div>
 <details id="more"><summary id="more-sum">More games</summary><div class="row" id="more-games"></div></details>
-<style>.pl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;text-align:center}.pl.turn{border-color:var(--felt)}.nm{background:transparent;border:1px solid transparent;border-bottom:1px dashed var(--line);border-radius:6px;padding:2px 4px;margin-bottom:4px;text-align:center;font-weight:700}.nm:focus{outline:none;border-color:var(--felt);background:var(--bg)}.sc{font-size:72px;font-weight:700;line-height:1}.sm{font-size:14px;color:var(--mute)}#board{grid-template-columns:1fr 1fr}#msg{text-align:center;font-weight:700;min-height:24px;margin:10px 0 0}</style>
+<style>.pl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;text-align:center}.pl.turn{border-color:var(--felt)}.nm{background:transparent;border:1px solid transparent;border-bottom:1px dashed var(--line);border-radius:6px;padding:2px 4px;margin-bottom:4px;text-align:center;font-weight:700}.nm:focus{outline:none;border-color:var(--felt);background:var(--bg)}.sc{font-size:72px;font-weight:700;line-height:1;width:100%;box-sizing:border-box;text-align:center;background:transparent;border:1px solid transparent;border-radius:8px;padding:0;color:inherit}.sc[readonly]{cursor:pointer}.sc.ed{border-bottom:1px dashed var(--line)}.sc.ed:focus{outline:none;border-color:var(--felt);background:var(--bg)}#hint{text-align:center;font-size:14px;color:var(--mute);margin:8px 0 0}.sm{font-size:14px;color:var(--mute)}#board{grid-template-columns:1fr 1fr}#msg{text-align:center;font-weight:700;min-height:24px;margin:10px 0 0}</style>
+<p id="hint">Tap a name or a score to change it.</p>
 <div class="row" id="board"></div>
 <p id="msg" role="status"></p>
 <style>#clk{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}#clk[hidden]{display:none}#clk-t{font-size:26px;font-weight:700;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}#clk-t.low{color:var(--bad)}#clk button{padding:10px 6px;font-size:14px}#grp{grid-template-columns:1fr 1fr}#grp button{padding:9px 6px;font-size:15px}</style>
@@ -102,6 +103,7 @@ else if(c=="reset"){H.push(JSON.stringify(S));if(H.length>200)H.shift();S.d[S.ga
 else if(c=="set"&&Array.isArray(v)){const k=String(v[0]),x=String(v[1]).slice(0,30);
  if(k=="name0"||k=="name1"){const i=+k[4];S.names[i]=x||"Player "+(i+1)}
  else if(k=="r1"||k=="r2"){m.c[k]=+x||200;if(m.high.every(h=>!h)&&!H.length)spot(m);else say="New rating applies at New game"}
+ else if((k=="sc0"||k=="sc1")&&/^-?\d{1,4}$/.test(x.trim())){const i=+k[2],n=+x.trim();if(n!==m.sc[i]){H.push(JSON.stringify(S));if(H.length>200)H.shift();m.sc[i]=n;m.run=0;say=name(i)+"'s score set to "+n;const goal=+m.c[i?"t2":"t1"];if((S.game=="straight"||S.game=="carom"||S.game=="apa9")&&n>=goal)m.over=name(i)+" wins the match";else if(m.over&&n<goal)m.over=""}}
  else if(k=="clk"){m.c.clk=Math.max(10,Math.min(120,+x||45));resetClk()}
  else if(k=="t1"||k=="t2"||k=="m")m.c[k]=Math.max(1,+x||1)}}
 const P=typeof location!="undefined"?new URLSearchParams(location.search):new URLSearchParams(),Q=P.get("m")||P.get("join");
@@ -176,11 +178,12 @@ const inMore=MORE.includes(g);$("more").className=inMore?"on":"";$("more-sum").t
 if($("board").children.length<2){$("board").textContent="";[0,1].forEach(i=>{const d=document.createElement("div");d.onclick=()=>send("turn",i);
 const nm=document.createElement("input");nm.className="nm";nm.type="text";nm.maxLength=30;nm.placeholder="Player "+(i+1);nm.setAttribute("aria-label","Player "+(i+1)+" name");
 nm.onclick=e=>e.stopPropagation();nm.onkeydown=e=>{if(e.key=="Enter")nm.blur()};nm.onchange=()=>{nm.blur();send("set",["name"+i,nm.value])};
-const sc=document.createElement("div");sc.className="sc";const s1=document.createElement("div");s1.className="sm";const s2=document.createElement("div");s2.className="sm";
+const sc=document.createElement("input");sc.className="sc";sc.type="text";sc.inputMode="numeric";sc.maxLength=5;sc.setAttribute("aria-label","Player "+(i+1)+" score");
+sc.onclick=e=>{if(!sc.readOnly){e.stopPropagation();sc.select()}};sc.onkeydown=e=>{if(e.key=="Enter")sc.blur()};sc.onchange=()=>{sc.blur();send("set",["sc"+i,sc.value]);draw()};const s1=document.createElement("div");s1.className="sm";const s2=document.createElement("div");s2.className="sm";
 d.append(nm,sc,s1,s2);$("board").append(d)})}
 [0,1].forEach(i=>{const d=$("board").children[i],[nm,sc,s1,s2]=d.children;d.className="pl"+(m.turn==i?" turn":"")+(m.over&&m.over.startsWith(name(i)+" wins")?" won":"");
 if(document.activeElement!==nm)nm.value=name(i);
-const racks=g=="eight"||g=="heyball"||g=="nine"||g=="ten";sc.textContent=racks?m.wins[i]:m.sc[i];
+const racks=g=="eight"||g=="heyball"||g=="nine"||g=="ten";sc.readOnly=racks;$("hint").textContent=racks?"Tap a name to change it.":"Tap a name or a score to change it.";sc.classList.toggle("ed",!racks);if(document.activeElement!==sc)sc.value=racks?m.wins[i]:m.sc[i];
 const goal=m.c[i?"t2":"t1"];
 if(g=="rot")s1.textContent="Racks "+m.wins[i]+" of "+goal;
 else if(g=="snooker")s1.textContent="Frames "+m.wins[i]+" of "+goal;
