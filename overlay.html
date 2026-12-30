@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pool Scorer stream overlay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#fff}
+.bar{position:absolute;background:#0B1A2E;border-radius:1.2vmin;box-sizing:border-box}
+.dot{width:1.6vmin;height:1.6vmin;border-radius:50%;background:#FAC775;flex:none;visibility:hidden}
+.dot.on{visibility:visible}
+.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sc{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.sp{color:#FAC775;font-weight:700}
+.mid{color:#B5D4F4}
+.over{background:#FAC775;color:#0B1A2E;font-weight:700;text-align:center;border-radius:0 0 1.2vmin 1.2vmin}
+/* wide: bottom bar */
+.wide .bar{left:2vw;right:2vw;bottom:3vh}
+.wide .main{display:flex;align-items:center;gap:1.6vw;padding:1.2vh 2vw;font-size:3.4vh}
+.wide .sc{font-size:5vh;min-width:6vw}
+.wide .p1,.wide .p2{display:flex;align-items:center;gap:1.2vw;flex:1;min-width:0}
+.wide .p2{flex-direction:row-reverse}
+.wide .p2 .sc{text-align:left}
+.wide .mid{font-size:2.6vh;text-align:center;flex:none;max-width:30vw;line-height:1.25}
+.wide .over{font-size:3vh;padding:.8vh}
+.wide .brand{position:absolute;right:2.4vw;top:2vh;font-size:2.4vh;color:#B5D4F4;text-shadow:0 0 .4vh #000}
+/* tall: near the top, clear of TikTok and Instagram buttons */
+.tall .bar{left:4vw;right:4vw;top:7vh}
+.tall .main{padding:1.4vh 3.5vw;font-size:2.6vh}
+.tall .p1,.tall .p2{display:flex;align-items:center;gap:2vw}
+.tall .nm{flex:1}
+.tall .sc{font-size:4vh;min-width:12vw}
+.tall .mid{display:flex;justify-content:space-between;font-size:1.9vh;margin-top:.4vh;gap:2vw}
+.tall .over{font-size:2.2vh;padding:.7vh}
+.tall .brand{display:none}
+.help{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:5vmin;background:#0B1A2E;font-size:3.2vmin;line-height:1.5;text-align:center}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div class="help" id="help" hidden></div>
+<div id="ov" hidden>
+<div class="bar"><div class="main" id="main"></div><div class="over" id="over" hidden></div></div>
+<div class="brand">PoolScorer.com</div>
+</div>
+<script>
+const G={straight:"Straight Pool",eight:"8-Ball",nine:"9-Ball",ten:"10-Ball",rot:"15-Ball Rotation",one:"One Pocket",heyball:"Chinese 8-Ball",bank:"Bank Pool",snooker:"Snooker",carom:"3-Cushion",apa9:"APA 9-Ball"};
+const CH=["0,10,20,25,30,35,40,45,45,50,55,55,55,60","10,0,10,15,25,30,35,40,40,45,45,50,50,55","20,10,0,10,15,20,25,30,35,40,40,45,50,50","25,15,10,0,10,15,20,25,30,35,35,40,45,45","30,25,15,10,0,5,15,20,25,30,30,35,40,40","35,30,20,15,5,0,5,15,20,20,25,30,35,35","40,35,25,20,15,5,0,5,10,15,20,25,30,30","45,40,30,25,20,15,5,0,5,10,15,20,25,25","45,40,35,30,25,20,10,5,0,5,10,15,20,25","50,45,40,35,30,20,15,10,5,0,5,10,15,20","55,45,40,35,30,25,20,15,10,5,0,5,10,15","55,50,45,40,35,30,25,20,15,10,5,0,5,10","55,50,50,45,40,35,30,25,20,15,10,5,0,5","60,55,50,45,40,35,30,25,25,20,15,10,5,0"].map(r=>r.split(",").map(Number));
+const P=new URLSearchParams(location.search),room=(P.get("m")||"").replace(/[^a-z0-9]/gi,"").slice(0,40),tall=P.get("v")=="tall";
+const $=i=>document.getElementById(i);
+document.body.className=tall?"tall":"wide";
+function help(t){$("help").textContent=t;$("help").hidden=false;$("ov").hidden=true}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e}
+function spotFor(m){if(!m.c)return[0,0];const i=x=>Math.round((Math.min(220,Math.max(90,+x||200))-90)/10),a=i(m.c.r1),b=i(m.c.r2),s=+String(CH[a]||"").split(",")[b]||0;return[a<b?s:0,b<a?s:0]}
+function render(S){
+ if(!S||!S.d||!Array.isArray(S.names)||!Object.hasOwn(G,S.game))return;
+ const g=S.game,m=S.d[g];if(!m||!Array.isArray(m.sc))return;
+ const racks=g=="eight"||g=="heyball"||g=="nine"||g=="ten";
+ const val=i=>racks?(m.wins||[0,0])[i]:m.sc[i];
+ const t=[m.c&&m.c.t1,m.c&&m.c.t2].map(x=>+x||0);
+ const unit={rot:"racks",snooker:"frames",one:"balls",bank:"balls",apa9:"points"}[g];
+ const race=t[0]==t[1]?"Race to "+t[0]+(unit&&g!="apa9"&&g!="one"&&g!="bank"?" "+unit:""):"Races to "+t[0]+" and "+t[1];
+ const sp=g=="straight"?spotFor(m):[0,0];
+ const extra=g=="rot"||g=="snooker"?" ("+(m.wins||[0,0]).join("-")+")":"";
+ const run=m.run&&!m.over?(g=="snooker"?"Break ":"Run ")+m.run:"";
+ const main=$("main");main.textContent="";
+ const side=i=>{const d=el("div","p"+(i+1));const dot=el("span","dot"+(m.turn==i&&!m.over?" on":""));
+  d.append(dot,el("span","nm",S.names[i]||("Player "+(i+1))));if(sp[i])d.append(el("span","sp","+"+sp[i]));d.append(el("span","sc",val(i)));return d};
+ if(tall){main.append(side(0),side(1));const mid=el("div","mid");mid.append(el("span","",G[g]+", "+race.toLowerCase()+extra),el("span","",run));main.append(mid)}
+ else{const mid=el("div","mid");mid.append(el("div","",G[g]+extra),el("div","",race),el("div","",run||"\u00a0"));main.append(side(0),mid,side(1))}
+ $("over").textContent=m.over||"";$("over").hidden=!m.over;
+ $("help").hidden=true;$("ov").hidden=false}
+if(!room){help("Pool Scorer stream overlay. In Pool Scorer, tap \"Score with a second phone\", then copy the stream overlay link it shows into OBS as a Browser source.")}
+else{
+ help("Waiting for the scores...");
+ let V=-1,B="";
+ const topic="christianlawson/poolscorer/v2/"+room,me=Math.random().toString(36).slice(2,10);
+ const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+ const go=()=>BROKERS.forEach((u,i)=>{const k=mqtt.connect(u,{clientId:"clo_"+me+i,clean:true,keepalive:30,reconnectPeriod:2000,connectTimeout:8000});
+  k.on("connect",()=>k.subscribe(topic,{qos:1}));k.on("error",()=>{});
+  k.on("message",(tp,p)=>{if(tp!=topic)return;let d;try{d=JSON.parse(new TextDecoder().decode(p))}catch(e){return}
+   if(!d||typeof d.v!="number")return;const by=String(d.by||"");
+   if(d.v>V||(d.v==V&&by>=B)){V=d.v;B=by;render(d.S)}})});
+ const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";s.onload=go;s.onerror=()=>help("The overlay could not load. Check the internet and refresh the Browser source.");document.head.append(s);
+}
+</script>
+</body></html>

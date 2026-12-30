@@ -18,7 +18,7 @@ label{font-size:14px;color:var(--mute)}
 </style></head><body><main>
 <style>#games{grid-template-columns:repeat(3,1fr)}#games button,#more-games button{padding:10px 4px}#more{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px}#more.on{border-color:var(--felt)}#more summary{font-weight:700;font-size:15px;cursor:pointer;color:var(--mute)}#more.on summary{color:var(--felt)}#more-games{grid-template-columns:repeat(3,1fr);margin-top:8px}</style>
 <div class="row"><button id="share">Score with a second phone</button></div>
-<p id="link" style="word-break:break-all;margin:6px 0 0;font-size:14px"></p>
+<p id="link" style="word-break:break-all;white-space:pre-line;margin:6px 0 0;font-size:14px"></p>
 <div class="row" id="games"></div>
 <details id="more"><summary id="more-sum">More games</summary><div class="row" id="more-games"></div></details>
 <style>.pl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;text-align:center}.pl.turn{border-color:var(--felt)}.nm{background:transparent;border:1px solid transparent;border-bottom:1px dashed var(--line);border-radius:6px;padding:2px 4px;margin-bottom:4px;text-align:center;font-weight:700}.nm:focus{outline:none;border-color:var(--felt);background:var(--bg)}.sc{font-size:72px;font-weight:700;line-height:1}.sm{font-size:14px;color:var(--mute)}#board{grid-template-columns:1fr 1fr}#msg{text-align:center;font-weight:700;min-height:24px;margin:10px 0 0}</style>
@@ -67,7 +67,7 @@ ten:["Balls 1 to 10. Hit the lowest numbered ball first.","Call the ball and the
 rot:["Balls 1 to 15. Hit the lowest numbered ball first.","Each ball made scores its own number.","The first player to 61 points wins the rack. If tied 60-60, rerack and replay.","After a foul, turn goes to the other player."],
 one:["Each player owns one of the two corner pockets at the rack end.","Balls count only in your own pocket.","The first player to make the balls needed (usually 8) wins the game.","A foul costs 1 ball.","Three fouls in a row loses the game."],
 heyball:["Played on a snooker-pocket table with standard 8-ball groups (solids 1-7, stripes 9-15).","Table is open after the break; call the pocket on the 8-ball.","Tournament play uses a 45-second shot clock with one 30-second extension per player per rack.","After a foul, the opponent gets ball in hand."],
-bank:["9-ball bank is played to 5 balls; full-rack bank is played to 8 balls.","Call the ball and pocket—every ball must bank cleanly off at least one rail with no kiss or combo.","Each legal bank scores 1 ball.","A foul costs 1 ball (spotted back up) and passes the turn."],
+bank:["9-ball bank is played to 5 balls; full-rack bank is played to 8 balls.","Call the ball and pocket. Every ball must bank cleanly off at least one rail with no kiss or combo.","Each legal bank scores 1 ball.","A foul costs 1 ball (spotted back up) and passes the turn."],
 snooker:["15 reds (1 pt) and 6 colors: Yellow (2), Green (3), Brown (4), Blue (5), Pink (6), Black (7).","Alternate red and color until reds are gone, then pot colors in order from Yellow to Black.","Fouls award 4 to 7 penalty points to the opponent.","Highest score after all balls (or concession) wins the frame."],
 carom:["Played on a pocketless table with 2 cue balls and 1 red ball.","Score 1 point by hitting both object balls after contacting at least 3 cushions before the second object ball.","Missing or fouling ends your inning; average is points divided by innings.","First player to reach the target score wins."],
 apa9:["Hit the lowest numbered ball first. Balls 1-8 score 1 point each; the 9-ball scores 2 points.","Pocketing the 9-ball legally ends the rack and re-racks all 9 balls.","Balls pocketed on a foul are dead (0 pts); the 9-ball spots back up.","First player to reach their skill-level ball count (14 to 75) wins."]};
@@ -116,8 +116,8 @@ const by=String(d.by||"");
 if(d.v>V||(d.v==V&&by>B)){const j=JSON.stringify(d.S);if(d.u&&H.length&&H[H.length-1]==j)H.pop();else if(V>0){H.push(JSON.stringify(S));if(H.length>200)H.shift()}S=d.S;V=d.v;B=by;U=d.u?1:0;say=String(d.say||"");deadMode=false;save();draw()}
 else if(d.v<V||by<B)pub()}
 const status=t=>$("link").textContent=t;
-function showLink(){const u=location.origin+location.pathname+"?m="+room,on=links.some(k=>k.connected);
-status((on?"Live. Both phones can score. ":"Connecting... ")+"Second phone link: "+u);
+function showLink(){const u=location.origin+location.pathname+"?m="+room,o=location.origin+location.pathname.replace(/[^/]*$/,"")+"overlay.html?m="+room,on=links.some(k=>k.connected);
+status((on?"Live. Both phones can score. ":"Connecting... ")+"Second phone link: "+u+"\nStream overlay for OBS, wide (Facebook): "+o+"&v=wide"+"\nStream overlay for OBS, tall (TikTok, Instagram): "+o+"&v=tall");
 $("share").textContent=navigator.share?"Send link to second phone":"Copy link for second phone";
 $("share").onclick=()=>{if(navigator.share)navigator.share({title:"Pool Scorer",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>$("share").textContent="Copied")}}
 function connect(){if(links.length)return;
