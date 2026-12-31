@@ -132,7 +132,7 @@ links=BROKERS.map((u,i)=>{const k=mqtt.connect(u,{clientId:"clp_"+me+i,clean:tru
 showLink()}
 function host(){if(room)return;room=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join("");V++;B=me;save();connect()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")links.forEach(k=>{if(!k.connected)k.reconnect()})});
-function act(a){const m=M(),g=S.game;if(m.over&&a[0]!="d")return;
+function act(a){const m=M(),g=S.game,pt=(g=="straight"||g=="carom"||g=="apa9");if(m.over&&a[0]!="d"&&!(pt&&a[0]=="w"))return;
 if(a=="bfoul"&&g!="straight")return;
 if(a=="ext"&&(g!="heyball"||m.ext[m.turn]))return;
 if(a=="def"&&g!="apa9")return;
@@ -159,8 +159,9 @@ else if(a=="foul"){m.fouls[p]++;const three=m.fouls[p]>=3;
  else if(g=="rot"||g=="eight"||g=="heyball"){pass(m)}
  else{if(three)rack(m,1-p,"Three fouls. "+name(1-p)+" wins the rack");else{pass(m);if(m.fouls[p]==2)say=name(p)+" is on two fouls"}}}
 else if(a=="rack")rack(m,p);
+else if(a[0]=="w"&&(pt||g=="one"||g=="bank")){const i=+a[1];m.wins[i]++;const t="Games "+m.wins[0]+" to "+m.wins[1]+".";if(pt&&m.over){m.sc=[0,0];if(g=="straight")spot(m);m.fouls=[0,0];m.run=0;m.used=[];m.inn=[0,0];m.def=[0,0];m.over="";say=t+" New game started."}else{if(!pt&&m.wins[i]>=+m.c.m)m.over=name(i)+" wins the match";say="Added 1 game to "+name(i)+". "+t+" Score kept."}}
 else if(a[0]=="w")rack(m,+a[1]);
-else if(a[0]=="d"){const i=+a[1];if(m.wins[i]>0){m.wins[i]--;m.over="";say="Took 1 "+(g=="snooker"?"frame":"rack")+" off "+name(i)}else{H.pop();return}}
+else if(a[0]=="d"){const i=+a[1];if(m.wins[i]>0){m.wins[i]--;if(!pt)m.over="";say="Took 1 "+(g=="snooker"?"frame":(pt||g=="one"||g=="bank")?"game":"rack")+" off "+name(i)}else{H.pop();return}}
 else{let pts=1;if(a[0]=="n"){const b=+a.slice(1);if(g=="apa9"){pts=b==9?2:1;if(b<9)m.used.push(b)}else{pts=b;m.used.push(b)}}
  m.fouls[p]=0;m.sc[p]+=pts;m.run+=pts;m.high[p]=Math.max(m.high[p],m.run);
  const goal=+m.c[p?"t2":"t1"];
@@ -188,10 +189,10 @@ const goal=m.c[i?"t2":"t1"];
 if(g=="rot")s1.textContent="Racks "+m.wins[i]+" of "+goal;
 else if(g=="snooker")s1.textContent="Frames "+m.wins[i]+" of "+goal;
 else if(g=="one"||g=="bank")s1.textContent="Needs "+goal+", games "+m.wins[i];
-else if(g=="carom")s1.textContent="Race to "+goal+" · Inn "+m.inn[i];
-else if(g=="apa9")s1.textContent="Needs "+goal;
+else if(g=="carom")s1.textContent="Race to "+goal+" · Inn "+m.inn[i]+" · Games "+m.wins[i];
+else if(g=="apa9")s1.textContent="Needs "+goal+" · Games "+m.wins[i];
 else if(g=="eight"||g=="heyball")s1.textContent="Race to "+goal+(m.grp[i]?" · "+m.grp[i]:"");
-else s1.textContent="Race to "+goal;
+else s1.textContent="Race to "+goal+(g=="straight"?" · Games "+m.wins[i]:"");
 if(g=="carom")s2.textContent="Avg "+(m.inn[i]?(m.sc[i]/m.inn[i]).toFixed(3):"0.000")+", high "+m.high[i];
 else if(g=="apa9")s2.textContent="Inn "+m.inn[i]+", def "+m.def[i]+", fouls "+m.fouls[i];
 else if(g=="snooker")s2.textContent="High break "+m.high[i]+", fouls "+m.fouls[i];
@@ -206,6 +207,8 @@ if(g=="rot")for(let n=1;n<=15;n++)btn("balls",n,()=>send("act","n"+n),"",m.used.
 if(g=="apa9")for(let n=1;n<=9;n++)btn("balls",n,()=>send("act",(deadMode?"dead":"n")+n),n==9?"b9":"",m.used.includes(n)||m.over||(deadMode&&n==9));
 if(g=="snooker")SNK.forEach(([v,lbl])=>btn("balls",lbl,()=>send("act","s"+v),"s"+v,m.over));
 if(g=="eight"||g=="heyball"||g=="nine"||g=="ten"||g=="rot"){[0,1].forEach(i=>btn("racks","+1 rack "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 rack off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
+if(g=="one"||g=="bank"){[0,1].forEach(i=>btn("racks","+1 game "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 game off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
+if((g=="straight"||g=="carom"||g=="apa9")){[0,1].forEach(i=>btn("racks","+1 game "+name(i),()=>send("act","w"+i),"go"));[0,1].forEach(i=>btn("fix","Take 1 game off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
 if(g=="snooker"){[0,1].forEach(i=>btn("racks","+1 frame "+name(i),()=>send("act","w"+i),"go",m.over));[0,1].forEach(i=>btn("fix","Take 1 frame off "+name(i),()=>send("act","d"+i),"",!m.wins[i]))}
 $("acts").className="row"+(g=="snooker"?" snk":"");
 if(g=="straight"||g=="one")btn("acts","Ball made",()=>send("act","ball"),"go",m.over);
